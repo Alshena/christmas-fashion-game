@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Rue de Noël</title>
     <meta
-      name="claude:search"
-      content="A cosy Christmas fashion game in ink and watercolour. Walk a snowy French shopping street, catch paper stars, try on gowns, bags, shoes and jewels in invented boutiques, blend a perfume and deliver five wrapped gifts to light the tree. Works by touch, mouse or keyboard. Dress-up game, boutique game, holiday game."
+      content="A cosy Christmas fashion game in ink and watercolour. Walk a snowy French shopping street, catch paper stars, try on casual, formal, chic and vintage outfits in invented boutiques, blend a perfume and deliver five wrapped gifts to light the tree. Works by touch, mouse or keyboard. Dress-up game, boutique game, holiday game."
     />
     <link rel="stylesheet" href="fonts.css" />
     <style>
@@ -562,6 +561,31 @@
         .blend > img {
           width: 84px;
         }
+      }
+      /* keeps the Buy button in sight under a long shelf */
+      #pick {
+        position: sticky;
+        bottom: -20px;
+        margin: 8px -20px 0;
+        padding: 6px 20px 20px;
+        background: var(--paper);
+        border-top: 1.4px dashed #b9aa97;
+      }
+      .tabs {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        gap: 6px;
+        padding: 2px 0 8px;
+        background: var(--paper);
+      }
+      .tabs .note {
+        flex: 1;
+        padding: 6px 4px;
+      }
+      .looks .note {
+        flex: 1 1 30%;
       }
     </style>
     <section id="sheet" role="dialog" aria-labelledby="st" hidden>

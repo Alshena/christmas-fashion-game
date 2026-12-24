@@ -10,6 +10,8 @@
     HAIRS = ['#33261f', '#6b3f28', '#a8552f', '#d3a75e', '#8b8a94'],
     CUTS = [
       ['long', 'Long'],
+      ['wavy', 'Wavy'],
+      ['blowout', 'Blowout'],
       ['bob', 'Bob'],
       ['bun', 'Bun'],
       ['curls', 'Curls'],
@@ -23,6 +25,7 @@
         ['orange', 'Orange peel', '#eda24e'],
         ['pear', 'Winter pear', '#c5cf80'],
         ['mint', 'Frosted mint', '#9ccdbb'],
+        ['bergamot', 'Bergamot', '#d9d77a'],
       ],
     ],
     [
@@ -31,6 +34,7 @@
         ['rose', 'Garden rose', '#dd8b95'],
         ['thorn', 'Hawthorn', '#f0dfe2'],
         ['violet', 'Violet', '#9a86c0'],
+        ['jasmine', 'Jasmine', '#f3ead0'],
       ],
     ],
     [
@@ -39,11 +43,16 @@
         ['smoke', 'Wood smoke', '#a5795a'],
         ['vanilla', 'Vanilla', '#ecd6a0'],
         ['cedar', 'Cedar', '#b98a62'],
+        ['amber', 'Amber', '#d99a4a'],
       ],
     ],
   ];
   const noteName = (id) => NOTES.flatMap((n) => n[1]).find((n) => n[0] === id);
 
+  // Reads a shop's name from the SHOPS list in art.js, so you only rename it there
+  const shopName = (id) => SHOPS.find((s) => s.id === id).name;
+
+  // THE FIVE FRIENDS: position (x), the item they want, and what they say
   const FRIENDS = [
     {
       id: 'baptiste',
@@ -51,7 +60,7 @@
       x: 735,
       want: 'scent',
       ask: 'I need a perfume for Maman. She peels oranges by the fire, and her hands always smell of the roses she won’t stop pruning.',
-      hint: 'Orange first, then her roses, then that fireplace. Aubépin can blend it.',
+      hint: `Orange first, then her roses, then that fireplace. ${shopName('aubepin')} can blend it.`,
       yes: 'That’s her. That’s the whole kitchen. She’ll cry, and then she’ll feed me.',
       look: {
         skin: '#dfa77f',
@@ -70,7 +79,7 @@
       x: 1290,
       want: 'lace',
       ask: 'Forty Christmases, and my wife still dances when the pond freezes. Something white, that laces up snugly at the ankle?',
-      hint: 'Something for her feet, white, with laces. Souliers Lorette would know.',
+      hint: `Something for her feet, white, with laces. ${shopName('lorette')} would know.`,
       yes: 'Ha! She’ll be out on the ice before the coffee’s ready.',
       look: {
         skin: '#f0c9a8',
@@ -90,29 +99,29 @@
       x: 1850,
       want: 'beret',
       ask: 'My studio has no heating. My ears turn blue and then my paintings do too. Find me something soft, and very, very red.',
-      hint: 'Red, wool, and it goes on my head! Try Maison Corbeline.',
+      hint: `Red, wool, and it goes on my head! Try ${shopName('corbeline')}.`,
       yes: 'Oh, it’s perfect. Expect a much warmer painting by New Year.',
       look: { skin: '#a9683f', hair: '#33261f', style: 'curls' },
       wear: { outfit: 'noir', shoes: 'tall' },
     },
     {
-      id: 'Colette',
+      id: 'ines',
       name: 'Colette',
       x: 2970,
       want: 'star',
       ask: 'I’m singing the midnight solo. The church is all candles, and I’d love something tiny by my face that catches the light.',
-      hint: 'Small, starry, for my ears. Perdelune is just down the street.',
+      hint: `Small, starry, for my ears. ${shopName('perdelune')} is just down the street.`,
       yes: 'They’re already twinkling! Listen for the high note. That one’s yours.',
       look: { skin: '#6f432e', hair: '#33261f', style: 'bun' },
       wear: { outfit: 'pine', shoes: 'flats' },
     },
     {
-      id: 'zhrry',
+      id: 'colette',
       name: 'Zhrry',
       x: 3530,
       want: 'moon',
       ask: 'I dropped my evening bag off the ferry. It was round and silvery, like the moon sitting on the water.',
-      hint: 'A round, pale bag with a silver clasp. Tournelle & Fils had one in the window.',
+      hint: `A round, pale bag with a silver clasp. ${shopName('tournelle')} had one in the window.`,
       yes: 'The moon came back! Dinner’s on me. Bring your shoes and your gossip.',
       look: { skin: '#f0c9a8', hair: '#a8552f', style: 'bob' },
       wear: { outfit: 'boucle', shoes: 'redheel' },
@@ -143,14 +152,15 @@
         paint(c, 'M-13,-328L-2,-325L-5,-272L-18,-274Z', f.scarf, { pool: 4 });
       };
 
+  // Small text under each "Enter shop" button
   const HINTS = {
     minou: 'Catch falling scoops for stars',
     aubepin: 'Blend a perfume',
-    corbeline: 'Day clothes, a coat, a beret',
-    marivelle: 'Ball gowns and a stole',
+    corbeline: 'Knits, trousers, coats, hats',
+    marivelle: 'Gowns, cocktail dresses, a suit',
     tournelle: 'Bags',
     lorette: 'Shoes and boots',
-    perdelune: 'Jewels and a tiara',
+    perdelune: 'Jewels, sunglasses, hair bows',
   };
   const DOOR = (i) => i * FW + 454,
     PX = SHOPS.length * FW,
@@ -158,7 +168,7 @@
     END = PX + PW - 60,
     KEY = 'rue-de-noel-1';
 
-  // EVERYTHING THE GAME SAVES (change stars here for more money)
+  // ---- saved state
   let st = {
     name: '',
     look: { skin: SKINS[2], hair: HAIRS[0], style: 'long' },
@@ -167,6 +177,7 @@
     worn: { outfit: 'start', shoes: 'flats' },
     scents: [],
     scent: null,
+    bags: [], // shop ids of the shopping bags she carries
     gifts: {},
     best: 0,
     x: 1000,
@@ -178,6 +189,7 @@
       st = { ...st, ...d };
       if (!HAIR[st.look.style]) st.look.style = 'long';
       st.owned = st.owned.filter((i) => ITEMS[i]);
+      if (!Array.isArray(st.bags)) st.bags = [];
       for (const k in st.worn) if (!ITEMS[st.worn[k]]) delete st.worn[k];
     }
   };
@@ -200,7 +212,6 @@
   // How many gifts are delivered
   const given = () => Object.keys(st.gifts).length;
 
-  // ---- sound: a small music box, playing old carols
   let ac,
     sound = false,
     nextNote = 0,
@@ -281,7 +292,7 @@
     roomId;
   const folk = {};
   const dress = (w = st.worn) => {
-    me = person(st.look, w, Math.min(2.6, Math.max(2, S * 1.5)));
+    me = person(st.look, w, Math.min(2.6, Math.max(2, S * 1.5)), st.bags);
   };
 
   // Fit the game to the window
@@ -598,6 +609,7 @@
     if (mode === 'walk') findNear();
   }
 
+  // ---- what is close enough to touch
   // Every place you can interact with
   function spots() {
     return [
@@ -791,14 +803,16 @@
   function thumb(id) {
     if (thumbs[id]) return thumbs[id];
     const it = ITEMS[id],
-      b = it.box || BOX[it.slot],
+      b = it.icon
+        ? it.iconBox || [-36, -44, 72, id === 'operagloves' ? 112 : 66]
+        : it.box || BOX[it.slot],
       v = canvas(190, 190),
       c = v.getContext('2d'),
       k = Math.min(158 / b[2], 158 / b[3]);
     c.translate(95, 95);
     c.scale(k, k);
     c.translate(-(b[0] + b[2] / 2), -(b[1] + b[3] / 2));
-    it.draw(c);
+    (it.icon || it.draw)(c);
     return (thumbs[id] = soak(v, 1, 0.8).toDataURL());
   }
 
@@ -850,7 +864,7 @@
     roomId = 'minou';
     trying = { ...st.worn };
     sheet(
-      'Glacier Minou',
+      shopName('minou'),
       `<p>“The scoops are escaping again! Hold the cone, catch what you can, and I’ll pay you in stars. Mind the lumps of coal.”</p><p class="s">Slide your finger or mouse, or use the arrow keys. One star for every scoop${st.best ? `. Your best is ${st.best}` : ''}.</p><button class="go" id="play">Hold the cone</button>`,
       walk,
       'shop',
@@ -862,15 +876,50 @@
     };
   }
 
+  // Every purchase adds a shopping bag to her arm (she keeps the last six)
+  function addBag(id) {
+    st.bags = [...st.bags, id].slice(-6);
+  }
+
+  // Filter buttons: All, Casual, Formal, Chic, Vintage
+  const STYLES = [
+    ['casual', 'Casual'],
+    ['formal', 'Formal'],
+    ['chic', 'Chic'],
+    ['vintage', 'Vintage'],
+  ];
+  function filters(list) {
+    const has = STYLES.filter(([v]) => list.some((i) => i.style === v));
+    if (has.length < 2) return '';
+    return `<div class="tabs" role="group" aria-label="Style">${[['', 'All'], ...has].map(([v, n]) => `<button class="note" data-f="${v}" aria-pressed="${!v}">${n}</button>`).join('')}</div>`;
+  }
+  function bindFilters() {
+    const tabs = $('#sb').querySelectorAll('[data-f]');
+    tabs.forEach(
+      (t) =>
+        (t.onclick = () => {
+          tabs.forEach((o) => o.setAttribute('aria-pressed', o === t));
+          $('#sb')
+            .querySelectorAll('.it')
+            .forEach(
+              (b) =>
+                (b.hidden = !!t.dataset.f && ITEMS[b.dataset.id].style !== t.dataset.f),
+            );
+          $('#sb').scrollTop = 0;
+        }),
+    );
+  }
+
   // Show the items for sale
   function shelf() {
     const list = Object.values(ITEMS).filter((i) => i.shop === shop.id);
     sheet(
       shop.name,
-      `<div class="grid">${list.map((i) => `<button class="it" data-id="${i.id}"><img alt="" src="${thumb(i.id)}"><b>${esc(i.name)}</b><span></span></button>`).join('')}</div><div id="pick" aria-live="polite"><p class="s">Tap a piece to try it on.</p></div>`,
+      `${filters(list)}<div class="grid">${list.map((i) => `<button class="it" data-id="${i.id}"><img alt="" src="${thumb(i.id)}"><b>${esc(i.name)}</b><span></span></button>`).join('')}</div><div id="pick" aria-live="polite"><p class="s">Tap a piece to try it on.</p></div>`,
       walk,
       'shop',
     );
+    bindFilters();
     tags();
     $('#sb')
       .querySelectorAll('.it')
@@ -908,13 +957,14 @@
       w = st.worn[pick.slot] === pick.id,
       short = pick.price - st.stars;
     $('#pick').innerHTML =
-      `<p>${esc(pick.note)}</p>${o ? `<button class="go" id="buy">${w ? 'Take it off' : 'Wear it out'}</button>` : short > 0 ? `<button class="go" disabled>${short} more ${short > 1 ? 'stars' : 'star'} needed</button><p class="s">Catch paper stars on the street, or help at Glacier Minou.</p>` : `<button class="go" id="buy">Buy for ${pick.price} stars</button>`}`;
+      `<p>${esc(pick.note)}</p>${o ? `<button class="go" id="buy">${w ? 'Take it off' : 'Wear it out'}</button>` : short > 0 ? `<button class="go" disabled>${short} more ${short > 1 ? 'stars' : 'star'} needed</button><p class="s">Catch paper stars on the street, or help at ${esc(shopName('minou'))}.</p>` : `<button class="go" id="buy">Buy for ${pick.price} stars</button>`}`;
     const b = $('#buy');
     if (b)
       b.onclick = () => {
         if (!o) {
           st.stars -= pick.price;
           st.owned.push(pick.id);
+          addBag(pick.shop);
           st.worn[pick.slot] = pick.id;
           chime(1047, 1319, 1568, 2093);
         } else toggle(pick.id);
@@ -938,7 +988,7 @@
   function blend() {
     mixv = [null, null, null];
     sheet(
-      'Aubépin',
+      shopName('aubepin'),
       `<div class="blend"><img id="bt" alt="Your perfume bottle"><div>${NOTES.map(([t, o], i) => `<fieldset><legend>${t}</legend>${o.map((n) => `<button class="note" data-i="${i}" data-n="${n[0]}" aria-pressed="false"><i style="background:${n[2]}"></i>${n[1]}</button>`).join('')}</fieldset>`).join('')}</div></div><button class="go" id="mk" disabled>Choose three notes</button><p class="s" id="bs" role="status">Wear a perfume and it follows you down the street as a trail of colour.</p>`,
       walk,
       'shop',
@@ -973,7 +1023,9 @@
     $('#mk').onclick = () => {
       st.stars -= 10;
       st.scents.push([...mixv]);
+      addBag('aubepin');
       st.scent = [...mixv];
+      dress();
       hud();
       chime(784, 988, 1319);
       up();
@@ -1015,10 +1067,19 @@
     const L = st.look;
     sheet(
       'Wardrobe',
-      `<div class="grid">${st.owned.map((i) => `<button class="it" data-id="${i}"><img alt="" src="${thumb(i)}"><b>${esc(ITEMS[i].name)}</b><span></span></button>`).join('')}</div>${st.scents.length ? `<h3>Perfumes</h3><div class="row">${st.scents.map((s, i) => `<button class="note" data-s="${i}">${s.map((n) => `<i style="background:${noteName(n)[2]}"></i>`).join('')}${scentName(s)}</button>`).join('')}</div>` : ''}<h3>Your look</h3>${looks('w')}`,
+      `${filters(st.owned.map((i) => ITEMS[i]))}<div class="grid">${st.owned.map((i) => `<button class="it" data-id="${i}"><img alt="" src="${thumb(i)}"><b>${esc(ITEMS[i].name)}</b><span></span></button>`).join('')}</div>${st.scents.length ? `<h3>Perfumes</h3><div class="row">${st.scents.map((s, i) => `<button class="note" data-s="${i}">${s.map((n) => `<i style="background:${noteName(n)[2]}"></i>`).join('')}${scentName(s)}</button>`).join('')}</div>` : ''}${st.bags.length ? '<button class="go alt" id="putaway">Put the shopping bags down</button>' : ''}<h3>Your look</h3>${looks('w')}`,
       walk,
       'shop',
     );
+    const down = $('#putaway');
+    if (down)
+      down.onclick = () => {
+        st.bags = [];
+        down.hidden = true;
+        dress();
+        save();
+      };
+    bindFilters();
     const up = () => {
       tags();
       $('#sb')
@@ -1274,7 +1335,7 @@
     hud();
     chime(784, 1047, 1319);
     sheet(
-      'Glacier Minou',
+      shopName('minou'),
       `<p>“${got > 24 ? 'Magnificent. I’m naming a sundae after you.' : got > 12 ? 'Look at that tower! You’ve done this before.' : 'Every scoop counts. The pigeons thank you for the rest.'}”</p><p class="s">You caught ${got} ${got === 1 ? 'scoop' : 'scoops'} and earned ${got} ${got === 1 ? 'star' : 'stars'}${best && got ? ', your best so far' : ''}.</p><button class="go" id="play">Play again</button><button class="go alt" data-close>Back to the street</button>`,
       walk,
       'shop',
@@ -1417,7 +1478,7 @@
       const G = st.gifts[f.id];
       if (G?.img) c.drawImage(G.img, 20 + i * 92, 960 + (i % 2) * 26, 150, 150);
     });
-    const sp = person(st.look, st.worn, 3.4);
+    const sp = person(st.look, st.worn, 3.4, st.bags);
     drawPerson(c, sp, 645, 1110, 1.72);
     const r = rng(6);
     c.fillStyle = '#fffdf8';
